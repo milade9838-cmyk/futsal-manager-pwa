@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="fa-IR" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c35">
+<meta name="description" content="مدیریت سانس فوتسال، بازیکنان، پرداخت‌ها و گزارش‌های مالی">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-128.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="128x128" href="icon-128.png">
+<title>مدیریت سانس فوتسال</title>
+<style>
+:root{--green:#14594b;--green2:#e8f4ef;--red:#b42318;--redbg:#fff0ee;--ink:#172522;--muted:#66736f;--line:#dce5e1;--bg:#f4f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;font-size:14px}
+header{background:linear-gradient(135deg,#123c35,#19735d);color:white;padding:22px 16px 18px;border-radius:0 0 22px 22px}
+header h1{font-size:21px;margin:0 0 6px}header p{margin:0;color:#d9eee7;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}
+nav{display:flex;gap:8px;overflow:auto;margin:0 0 14px}
+.tab{border:1px solid var(--line);background:white;border-radius:12px;padding:10px 14px;white-space:nowrap;color:var(--ink)}
+.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #183d3010}
+h2{font-size:16px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfdad5;border-radius:10px;background:white;font:inherit;color:var(--ink);min-width:0}
+input:focus,select:focus{outline:2px solid #a7d6c6;border-color:var(--green)}
+button{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:bold;background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#edf3f0;color:var(--green)}button.danger{background:var(--redbg);color:var(--red)}button.small{padding:7px 10px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#f6faf8;border:1px solid var(--line);padding:11px;border-radius:12px}
+.stat b{display:block;font-size:16px;margin-top:5px}.stat span{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:580px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-weight:normal;background:#f8faf9}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;background:var(--green2);color:var(--green)}
+.pill.due{background:var(--redbg);color:var(--red)}
+.player-form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:7px;align-items:end}
+.empty{text-align:center;color:var(--muted);padding:22px}
+/* برجسته‌سازی بدهکاران در گزارش همه وضعیت‌ها */
+.debtor-row td{background:#ffdf00!important;color:#3b2b00;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.player-form{grid-template-columns:1fr 1fr}.player-form input:first-child{grid-column:1/-1}.player-form button{grid-column:1/-1}}
+@media print{header,nav,.no-print,button{display:none!important}body{background:white}.panel{display:none!important}#reports{display:block!important}.card{box-shadow:none;border:0}main{max-width:none;padding:0}}
+@media print{
+ body.print-person #generalReportArea,body.print-person #personControls{display:none!important}
+ body.print-hall #reports{display:none!important}
+ body.print-hall #hallSettlement{display:block!important}
+ body.print-hall #hallSettlement > .card:first-child{display:none!important}
+ body.print-hall #hallSettlementReport{display:block!important;margin:0;padding:0;box-shadow:none;border:0}
+ body.print-hall #hallSettlementReport .tablewrap{overflow:visible!important;border:0}
+ body.print-hall #hallSettlementReport table{width:100%;min-width:0!important;font-size:10px}
+ body.print-hall #hallSettlementReport th,body.print-hall #hallSettlementReport td{padding:6px 4px}
+ body.print-hall #hallSettlementReport th{background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.print-person #personReportArea{display:block!important}
+ body.print-general #personReportArea{display:none!important}
+ body.print-general #generalReportArea{display:block!important}
+ body.print-person #reports .card,body.print-general #reports .card{margin:0;padding:0}
+ /* حفظ رنگ زرد و ضخامت متن بدهکاران در خروجی چاپ و PDF */
+ body.print-general #reportTable .debtor-row td{background:#ffdf00!important;color:#3b2b00!important;font-weight:800!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.print-general #reportTable .debtor-row td strong{font-weight:900!important}
+ body.print-general #reportTable .tablewrap{overflow:visible!important;border:0}
+ body.print-general #reportTable table{width:100%;min-width:0!important;font-size:9px}
+ body.print-general #reportTable th,body.print-general #reportTable td{padding:5px 3px}
+ body.print-general #reportTable th{background:#f1f1f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+.date-picker{position:relative}.jalali-date{background:#fff;cursor:pointer}.jalali-pop{position:absolute;z-index:50;top:calc(100% + 5px);right:0;width:min(310px,90vw);background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 8px 28px #0002}.jalali-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.jalali-head button{padding:7px 11px}.jalali-month{font-weight:bold}.jalali-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.jalali-days span{font-size:11px;color:var(--muted);padding:5px 0}.jalali-days button{padding:8px 0;border-radius:8px;background:#f3f7f5;color:var(--ink);font-weight:normal}.jalali-days button.today{outline:2px solid var(--green)}.jalali-days button:disabled{opacity:.25}
+</style>
+</head>
+<body>
+<header><h1>⚽ مدیریت سانس فوتسال</h1><p>ثبت سانس، مدیریت پرداخت بازیکنان و گزارش بدهکاران</p></header>
+<main>
+<nav class="no-print">
+<button class="tab active" data-tab="sessions">سانس‌ها</button>
+<button class="tab" data-tab="current">ثبت و تسویه</button>
+<button class="tab" data-tab="reports">گزارش‌ها</button>
+<button class="tab" data-tab="hallSettlement">تسویه سانس با سالن</button>
+<button class="tab" data-tab="backup">پشتیبان‌گیری</button>
+</nav>
+
+<section id="sessions" class="panel active">
+<div class="card">
+<h2>ثبت سانس جدید</h2>
+<div class="grid">
+<div><label>عنوان یا نام سانس</label><input id="sTitle" placeholder="مثلاً سانس دوستانه"></div>
+<div><label>تاریخ</label><input id="sDate" class="jalali-date" type="text" placeholder="انتخاب تاریخ شمسی" readonly></div>
+<div><label>ساعت</label><input id="sTime" type="time"></div>
+<div><label>مبلغ هر نفر (تومان)</label><input id="sFee" type="number" min="0" value="100000"></div>
+ <div><label>هزینه ثابت سالن برای این سانس (تومان)</label><input id="sHallFee" type="number" min="0" value="0"></div>
+</div>
+<div class="actions"><button id="createSession" type="button">ثبت سانس</button></div>
+<p class="hint">مبلغ هر نفر را برای هر سانس جداگانه تعیین کنید؛ مقدار اولیه ۱۰۰٬۰۰۰ تومان است و قابل تغییر است.</p>
+</div>
+<div class="card"><h2>فهرست سانس‌ها</h2><div id="sessionList" class="empty">هنوز سانسی ثبت نشده است.</div></div>
+</section>
+
+<section id="current" class="panel">
+<div class="card">
+<h2>سانس انتخاب‌شده</h2>
+<select id="sessionSelect"><option value="">ابتدا یک سانس ثبت کنید</option></select>
+<div id="sessionSummary" class="hint" style="margin-top:10px">برای مدیریت بازیکنان، یک سانس انتخاب کنید.</div>
+</div>
+<div class="card">
+<h2>افزودن بازیکن</h2>
+<div class="player-form">
+<div><label>انتخاب بازیکن</label><select id="personSelect1"><option value="">انتخاب بازیکن</option></select></div>
+<div><label>نام بازیکن</label><input id="pName" placeholder="نام و نام خانوادگی"></div>
+<div><label>سهم قابل پرداخت (تومان)</label><input id="pDue" type="number" min="0" placeholder="خالی = مبلغ سانس"></div>
+<div><label>مبلغ پرداخت اولیه</label><input id="pPaid" type="number" min="0" value="0"></div>
+<button id="addPlayer">افزودن</button>
+</div>
+<p class="hint">برای هر بازیکن می‌توانید سهم جداگانه وارد کنید. پرداخت‌های بعدی را از جدول ثبت کنید.</p>
+</div>
+<div class="card"><h2>فهرست بازیکنان و وضعیت تسویه</h2><div id="playerList" class="empty">سانسی انتخاب نشده است.</div></div>
+<div class="card"><h2>مدیریت فهرست بازیکنان</h2>
+ <p class="hint">با غیرفعال‌کردن بازیکن، نام او از فهرست انتخاب حذف می‌شود؛ سوابق حضور و پرداخت‌های قبلی محفوظ می‌ماند.</p>
+ <div class="grid"><div><label>انتخاب بازیکن برای فعال یا غیرفعال‌سازی</label><select id="managePersonSelect"><option value="">انتخاب بازیکن</option></select></div></div>
+ <div class="actions"><button id="togglePersonStatus" type="button">غیرفعال‌کردن بازیکن</button></div>
+ <div id="personStatusList" class="hint" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section id="reports" class="panel">
+<div class="card">
+<div id="generalReportArea">
+<h2>گزارش مالی</h2>
+<div class="grid">
+<div><label>از تاریخ (شمسی بر اساس تقویم گوشی)</label><input type="text" id="fromDate" class="jalali-date" placeholder="انتخاب تاریخ شمسی" readonly></div>
+<div><label>تا تاریخ (شمسی بر اساس تقویم گوشی)</label><input type="text" id="toDate" class="jalali-date" placeholder="انتخاب تاریخ شمسی" readonly></div>
+<div><label>فیلتر وضعیت پرداخت</label><select id="paymentStatusFilter"><option value="all">همه وضعیت‌ها</option><option value="بدهکار">فقط بدهکاران</option><option value="تسویه شده">تسویه‌شده‌ها</option><option value="اضافه‌پرداختی">دارای اضافه‌پرداختی</option></select></div>
+</div>
+<div class="actions no-print"><button id="makeReport">نمایش گزارش</button><button class="secondary" id="exportCsv">خروجی Excel (CSV)</button><button class="secondary" onclick="printGeneralReport()">چاپ / ذخیره PDF</button></div>
+<div id="reportSummary" class="stats" style="margin-top:14px"></div>
+<div id="reportTable" style="margin-top:14px"></div>
+</div>
+<div id="personReportArea">
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<h2>گزارش اختصاصی بازیکن</h2>
+<div id="personControls">
+<div class="grid"><div><label>انتخاب بازیکن</label><select id="personSelect"><option value="">انتخاب بازیکن</option></select></div></div>
+<div class="actions no-print"><button id="personReportBtn">نمایش گزارش شخصی</button><button class="secondary" id="personCsvBtn">خروجی Excel گزارش شخصی</button><button class="secondary" onclick="printPersonReport()">چاپ / ذخیره PDF</button></div>
+</div>
+<div id="personReport" style="margin-top:14px"></div>
+</div>
+</div>
+</section>
+
+<section id="hallSettlement" class="panel">
+ <div class="card">
+  <h2>تسویه سانس با سالن</h2>
+  <p class="hint">هزینه سالن به‌صورت مبلغ ثابت برای هر سانس ثبت می‌شود. پرداخت می‌تواند یکجا یا در چند مرحله انجام شود.</p>
+  <div class="grid"><div><label>انتخاب سانس</label><select id="hallSessionSelect"><option value="">انتخاب سانس</option></select></div></div>
+  <div id="hallSettlementDetails" class="empty">ابتدا یک سانس انتخاب کنید.</div>
+  <div class="grid" style="margin-top:12px">
+   <div><label>هزینه ثابت سالن برای این سانس (تومان)</label><input id="hallFeeInput" type="number" min="0" placeholder="مبلغ توافق‌شده با سالن"></div>
+   <div><label>مبلغ پرداختی به سالن (تومان)</label><input id="hallPayInput" type="number" min="0" placeholder="مبلغ پرداخت فعلی"></div>
+  </div>
+  <div class="actions"><button id="saveHallFee" type="button">ثبت هزینه سالن</button><button id="recordHallPayment" type="button">ثبت پرداخت به سالن</button></div>
+ </div>
+ <div class="card" id="hallSettlementReport"><h2>سوابق تسویه سانس‌ها</h2><div class="actions no-print"><button class="secondary" type="button" onclick="printHallSettlementReport()">چاپ / ذخیره PDF گزارش تسویه سالن</button></div><div id="hallSettlementHistory" class="empty">هنوز اطلاعاتی ثبت نشده است.</div></div>
+</section>
+
+<section id="backup" class="panel">
+<div class="card">
+<h2>پشتیبان‌گیری از اطلاعات</h2>
+<p class="hint">اطلاعات به‌صورت محلی روی همین گوشی و مرورگر ذخیره می‌شود. برای جلوگیری از پاک شدن اطلاعات، مرتب فایل پشتیبان بگیرید.</p>
+<div class="actions"><button id="backupBtn">دریافت فایل پشتیبان</button><label class="secondary" style="padding:11px 14px;border-radius:11px;cursor:pointer">بازیابی پشتیبان<input id="restoreFile" type="file" accept=".json,application/json" hidden></label></div>
+<p class="hint">با پاک کردن داده‌های مرورگر یا حذف برنامه ممکن است اطلاعات از بین برود. فایل پشتیبان را در جای امن نگه دارید.</p>
+</div>
+<div class="card">
+<h2>راهنمای نصب روی گوشی اندروید</h2>
+<p class="hint">این نسخه وب‌اپلیکیشن قابل نصب (PWA) است. پوشه برنامه باید روی یک نشانی HTTPS میزبانی شود؛ سپس آن را با Chrome باز کنید و از منوی مرورگر گزینه «افزودن به صفحه اصلی / Install app» را بزنید. برای نصب مستقیم APK باید نسخه اندرویدی جداگانه ساخته و امضا شود.</p>
+</div>
+</section>
+<footer>نسخه اولیه مدیریت سانس فوتسال · اطلاعات فقط در مرورگر همین دستگاه ذخیره می‌شود</footer>
+</main>
+<div id="pwaUpdateNotice" role="status" style="display:none;position:fixed;bottom:16px;left:12px;right:12px;z-index:9999;background:#123c35;color:white;padding:13px 15px;border-radius:14px;box-shadow:0 5px 24px #0003;align-items:center;justify-content:space-between;gap:12px"><span>نسخه جدید برنامه آماده است.</span><button id="pwaUpdateNow" type="button" style="background:#fff;color:#123c35;white-space:nowrap">به‌روزرسانی</button></div>
+<script>
+const KEY='futsal_manager_v1';
+let db;try{db=JSON.parse(localStorage.getItem(KEY)||'{"sessions":[]}');if(!db||!Array.isArray(db.sessions))db={sessions:[]};if(!Array.isArray(db.inactivePeople))db.inactivePeople=[];}catch(e){db={sessions:[]};alert('اطلاعات ذخیره‌شده قابل خواندن نبود؛ پیش از ادامه از فایل پشتیبان استفاده کنید.');}
+let selected='';
+const $=id=>document.getElementById(id);
+
+// Persian calendar picker; dates are stored internally as Gregorian ISO for compatibility.
+function jalParts(d){const a=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d);return {y:+a.find(x=>x.type==='year').value,m:+a.find(x=>x.type==='month').value,d:+a.find(x=>x.type==='day').value}}
+function isoOfPersian(y,m,day){const start=new Date(Date.UTC(y+621,2,19));for(let i=-5;i<380;i++){const d=new Date(start.getTime()+i*86400000),p=jalParts(d);if(p.y===y&&p.m===m&&p.d===day)return d.toISOString().slice(0,10)}return ''}
+function faDate(iso){if(!iso)return '';const d=new Date(iso+'T12:00:00Z');return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+function initJalaliPickers(){document.querySelectorAll('.jalali-date').forEach(inp=>{const wrap=document.createElement('div');wrap.className='date-picker';inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);inp.dataset.iso=inp.dataset.iso||'';inp.value=faDate(inp.dataset.iso);let now=jalParts(new Date()),view={y:now.y,m:now.m};function render(){wrap.querySelector('.jalali-pop')?.remove();const pop=document.createElement('div');pop.className='jalali-pop';const head=document.createElement('div');head.className='jalali-head';const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.onclick=()=>{view.m--;if(view.m<1){view.m=12;view.y--}render()};const next=document.createElement('button');next.type='button';next.textContent='›';next.onclick=()=>{view.m++;if(view.m>12){view.m=1;view.y++}render()};const label=document.createElement('span');label.className='jalali-month';label.textContent=new Intl.NumberFormat('fa-IR').format(view.y)+' / '+new Intl.DateTimeFormat('fa-IR',{month:'long'}).format(new Date(isoOfPersian(view.y,view.m,15)+'T12:00:00Z'));head.append(prev,label,next);pop.append(head);const grid=document.createElement('div');grid.className='jalali-days';['ش','ی','د','س','چ','پ','ج'].forEach(x=>{const e=document.createElement('span');e.textContent=x;grid.append(e)});let first=isoOfPersian(view.y,view.m,1),fd=new Date(first+'T12:00:00Z'),offset=(fd.getUTCDay()+1)%7;for(let i=0;i<offset;i++)grid.append(document.createElement('span'));let count=0;for(let day=1;day<=31;day++){const iso=isoOfPersian(view.y,view.m,day);if(!iso)break;count++;const b=document.createElement('button');b.type='button';b.textContent=new Intl.NumberFormat('fa-IR').format(day);if(iso===new Date().toISOString().slice(0,10))b.classList.add('today');b.onclick=()=>{inp.dataset.iso=iso;inp.value=faDate(iso);pop.remove();inp.dispatchEvent(new Event('change',{bubbles:true}))};grid.append(b)}pop.append(grid);wrap.append(pop)}inp.addEventListener('click',()=>{const p=inp.dataset.iso?jalParts(new Date(inp.dataset.iso+'T12:00:00Z')):jalParts(new Date());view={y:p.y,m:p.m};render()});});const d=$('sDate');if(d&&!d.dataset.iso){d.dataset.iso=new Date().toISOString().slice(0,10);d.value=faDate(d.dataset.iso)}}
+
+const money=n=>(Number(n)||0).toLocaleString('fa-IR')+' تومان';
+const dateFa=s=>s?new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(s+'T12:00:00')):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function current(){return db.sessions.find(s=>s.id===selected)}
+function normName(s){return String(s||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('fa-IR')}
+function cashPaid(p){return (p.payments||[]).reduce((a,x)=>a+Number(x.amount||0),0)}
+function orderedSessions(){return [...db.sessions].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.id).localeCompare(String(b.id)))}
+/* بدهی و اعتبار هر بازیکن جداگانه و فقط در حضور بعدی همان بازیکن منتقل می‌شود.
+   مبلغ سهم اصلی ذخیره‌شده تغییر نمی‌کند؛ بدهی قبلی فقط در محاسبه سهم قابل پرداخت بعدی اضافه می‌شود. */
+function financeMap(){
+ const wallets=new Map(), debts=new Map(), result=new Map();
+ for(const s of orderedSessions()){
+  for(const p of (s.players||[])){
+   const key=normName(p.name), incomingCredit=wallets.get(key)||0;
+   const incomingDebt=debts.get(key)||0, baseFee=Number(p.fee)||0;
+   const fee=baseFee+incomingDebt, cash=cashPaid(p), available=incomingCredit+cash;
+   const applied=Math.min(incomingCredit,fee);
+   const left=Math.max(0,fee-available), outgoing=Math.max(0,available-fee);
+   const debtPaid=Math.min(incomingDebt,available);
+   result.set(p.id,{incoming:incomingCredit,applied,incomingDebt,baseFee,fee,cash,left,outgoing,debtPaid,overpayment:outgoing,paidTowardFee:Math.min(fee,available)});
+   debts.set(key,left);
+   wallets.set(key,outgoing);
+  }
+ }
+ return result;
+}
+function fin(p){return financeMap().get(p.id)||{incoming:0,applied:0,incomingDebt:0,baseFee:Number(p.fee)||0,fee:Number(p.fee)||0,left:Math.max(0,(Number(p.fee)||0)-cashPaid(p)),cash:cashPaid(p),outgoing:0,debtPaid:0,overpayment:0,paidTowardFee:cashPaid(p)}}
+function due(p){return fin(p).left}
+function status(p){const f=fin(p);return f.left?'بدهکار':f.outgoing?'اضافه‌پرداختی':'تسویه شده'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');});
+$('createSession').onclick=()=>{
+ const fee=Number($('sFee').value);if(!Number.isFinite(fee)||fee<=0){alert('مبلغ هر نفر را به‌صورت عددی و بیشتر از صفر وارد کنید');return}
+ const hallFee=Math.max(0,Number($('sHallFee').value)||0);
+  const s={id:String(Date.now()),title:$('sTitle').value.trim()||'سانس فوتسال',date:$('sDate').dataset.iso||'',time:$('sTime').value,fee,hallFee,hallPaid:0,players:[]};
+ db.sessions.unshift(s);selected=s.id;$('sTitle').value='';save();$('sessionSelect').value=selected;document.querySelector('[data-tab="current"]').click();
+};
+$('addPlayer').onclick=()=>{
+ const s=current(),name=$('pName').value.trim();if(!s){alert('ابتدا سانس را انتخاب کنید');return}if(!name){alert('نام بازیکن را وارد کنید');return}
+ const fee=$('pDue').value===''?s.fee:Number($('pDue').value),initial=Number($('pPaid').value)||0;
+ if(fee<0||initial<0){alert('مبلغ نامعتبر است');return}
+ s.players.push({id:String(Date.now()+Math.random()),name,fee,payments:initial?[{amount:initial,date:new Date().toISOString().slice(0,10),note:'پرداخت اولیه'}]:[]});
+ $('pName').value='';$('pDue').value='';$('pPaid').value='0';save();
+};
+$('sessionSelect').onchange=e=>{selected=e.target.value;renderCurrent()};
+function addPayment(id){
+ const p=current()?.players.find(x=>x.id===id);if(!p)return;
+ const amount=prompt('مبلغ واریزی (تومان) را وارد کنید:',String(due(p)));if(amount===null)return;
+ const n=Number(amount);if(!Number.isFinite(n)||n<=0){alert('مبلغ معتبر وارد کنید');return}
+ const note=prompt('توضیحات پرداخت را وارد کنید (اختیاری):','پرداخت سهم سانس')??'';
+ p.payments=p.payments||[];p.payments.push({amount:n,date:new Date().toISOString().slice(0,10),note});save();
+}
+function renderAll(){renderSessions();renderSelect();renderCurrent();renderPersonOptions();renderPlayerManagement();renderHallSettlement();refreshAddPlayerSelector()}
+function renderSessions(){
+ if(!db.sessions.length){$('sessionList').innerHTML='هنوز سانسی ثبت نشده است.';return}
+ $('sessionList').innerHTML='<div class="tablewrap"><table><thead><tr><th>سانس</th><th>تاریخ و ساعت</th><th>مبلغ هر نفر</th><th>بازیکن</th><th>بدهی باقی‌مانده</th><th>عملیات</th></tr></thead><tbody>'+db.sessions.map(s=>{
+ let total=s.players.reduce((a,p)=>a+due(p),0);
+ return `<tr><td>${esc(s.title)}</td><td>${dateFa(s.date)} ${esc(s.time||'')}</td><td>${money(s.fee)}</td><td>${s.players.length}</td><td>${money(total)}</td><td><button class="small" onclick="openSession('${s.id}')">مدیریت</button> <button class="small danger" onclick="deleteSession('${s.id}')">حذف</button></td></tr>`
+ }).join('')+'</tbody></table></div>';
+}
+window.openSession=id=>{selected=id;document.querySelector('[data-tab="current"]').click();$('sessionSelect').value=id;renderCurrent()};
+window.deleteSession=id=>{if(confirm('این سانس و تمام اطلاعات پرداخت آن حذف شود؟')){db.sessions=db.sessions.filter(s=>s.id!==id);if(selected===id)selected='';save()}};
+function renderSelect(){$('sessionSelect').innerHTML=db.sessions.length?db.sessions.map(s=>`<option value="${s.id}" ${s.id===selected?'selected':''}>${esc(s.title)} - ${dateFa(s.date)} ${esc(s.time||'')}</option>`).join(''):'<option value="">ابتدا یک سانس ثبت کنید</option>'}
+function renderCurrent(){
+ const s=current();if(!s){$('sessionSummary').textContent='برای مدیریت بازیکنان، یک سانس انتخاب کنید.';$('playerList').innerHTML='سانسی انتخاب نشده است.';return}
+ const total=s.players.reduce((a,p)=>a+fin(p).fee,0),got=s.players.reduce((a,p)=>a+cashPaid(p),0),left=s.players.reduce((a,p)=>a+due(p),0);
+ $('sessionSummary').innerHTML=`${esc(s.title)} | ${dateFa(s.date)} ${esc(s.time||'')}<div class="stats" style="margin-top:10px"><div class="stat"><span>مجموع سهم‌ها</span><b>${money(total)}</b></div><div class="stat"><span>دریافتی نقدی</span><b>${money(got)}</b></div><div class="stat"><span>بدهی باقی‌مانده</span><b>${money(left)}</b></div></div>`;
+ if(!s.players.length){$('playerList').innerHTML='هنوز بازیکنی ثبت نشده است.';return}
+ $('playerList').innerHTML='<div class="tablewrap"><table><thead><tr><th>نام</th><th>سهم پایه</th><th>بدهی انتقالی</th><th>کل قابل پرداخت</th><th>پرداخت نقدی</th><th>اعتبار انتقالی</th><th>مانده بدهی</th><th>اضافه‌پرداختی</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>'+s.players.map(p=>{const f=fin(p);return `<tr><td>${esc(p.name)}</td><td>${money(f.baseFee)}</td><td>${money(f.incomingDebt)}</td><td>${money(f.fee)}</td><td>${money(f.cash)}</td><td>${money(f.applied)}</td><td>${money(f.left)}</td><td>${money(f.outgoing)}</td><td><span class="pill ${f.left?'due':''}">${status(p)}</span></td><td><button class="small" onclick="addPayment('${p.id}')">ثبت واریزی</button> <button class="small secondary" onclick="showPayments('${p.id}')">سوابق</button> <button class="small danger" onclick="removePlayer('${p.id}')">حذف</button></td></tr>`}).join('')+'</tbody></table></div>';
+}
+window.addPayment=addPayment;
+window.showPayments=id=>{const p=current()?.players.find(x=>x.id===id);if(!p)return;const f=fin(p),all=orderedSessions(),at=all.findIndex(s=>s.id===current().id),prev=all.slice(0,at).flatMap(s=>s.players.filter(q=>normName(q.name)===normName(p.name)).map(q=>({s,q,amount:fin(q).outgoing}))).filter(x=>x.amount>0).pop(),next=all.slice(at+1).flatMap(s=>s.players.filter(q=>normName(q.name)===normName(p.name)).map(q=>({s,q}))).shift();const lines=(p.payments||[]).map(x=>`${dateFa(x.date)} | ${Number(x.amount).toLocaleString('fa-IR')} تومان | ${x.note||'بدون توضیح'}`);if(f.applied)lines.push(`انتقال اعتبار از ${prev?prev.s.title+' ('+dateFa(prev.s.date)+')':'سانس قبلی'}: ${money(f.applied)}`);if(f.outgoing)lines.push(`انتقال اعتبار به ${next?next.s.title+' ('+dateFa(next.s.date)+')':'حضور بعدی بازیکن'}: ${money(f.outgoing)}`);alert('سوابق پرداخت و انتقال '+p.name+':\\n'+(lines.length?lines.join('\\n'):'پرداختی ثبت نشده است')+`\\nمانده بدهی: ${money(f.left)}`)};
+window.removePlayer=id=>{if(confirm('بازیکن و سوابق پرداخت او حذف شود؟')){const s=current();s.players=s.players.filter(p=>p.id!==id);save()}};
+function filteredSessions(){const a=$('fromDate')?.dataset.iso||'',b=$('toDate')?.dataset.iso||'';return orderedSessions().filter(s=>(!a||!s.date||s.date>=a)&&(!b||!s.date||s.date<=b))}
+function reportRows(){
+  // «همه وضعیت‌ها» فقط جدیدترین سانسِ بازه را نشان می‌دهد؛
+  // فیلترهای وضعیت، سوابق تمام سانس‌های داخل بازه را بررسی می‌کنند.
+  // محاسبه بدهی و اعتبار انتقالی با درنظرگرفتن تمام سانس‌ها انجام می‌شود.
+  const ss=filteredSessions(),fm=financeMap();
+  if(!ss.length)return [];
+  const filter=$('paymentStatusFilter')?.value||'all';
+  const sourceSessions=filter==='all'?[ss[ss.length-1]]:ss;
+  let rows=sourceSessions.flatMap(session=>(session.players||[]).map(p=>{
+    const f=fm.get(p.id)||fin(p);
+    return {session:session.title,date:session.date,name:p.name,baseFee:f.baseFee,transferredDebt:f.incomingDebt,fee:f.fee,cash:cashPaid(p),incoming:f.applied,outgoing:f.outgoing,left:f.left,payments:p.payments||[],status:status(p)};
+  }));
+  if(filter!=='all') rows=rows.filter(r=>r.status===filter);
+  return rows;
+}
+function makeReport(){
+  const rows=reportRows();
+  const sum=key=>rows.reduce((a,r)=>a+r[key],0), latestDebt=new Map(),fm=financeMap();
+  // بدهی هر بازیکن فقط از آخرین حضور او در بازه محاسبه می‌شود تا بدهی انتقالی دوباره‌شماری نشود.
+  filteredSessions().forEach(s=>(s.players||[]).forEach(p=>latestDebt.set(normName(p.name),fm.get(p.id)?.left||0)));
+  const finalDebt=[...latestDebt.values()].reduce((a,n)=>a+n,0);
+  $('reportSummary').innerHTML=`<div class="stat"><span>مجموع سهم‌های اصلی</span><b>${money(sum('baseFee'))}</b></div><div class="stat"><span>کل دریافتی نقدی</span><b>${money(sum('cash'))}</b></div><div class="stat"><span>بدهی نهایی بازیکنان (بدون دوباره‌شماری)</span><b>${money(finalDebt)}</b></div>`;
+  $('reportTable').innerHTML=rows.length?'<div class="tablewrap"><table><thead><tr><th>سانس</th><th>تاریخ</th><th>بازیکن</th><th>سهم پایه</th><th>بدهی انتقالی ورودی</th><th>کل قابل پرداخت</th><th>پرداخت نقدی</th><th>اعتبار مصرف‌شده</th><th>اعتبار خروجی</th><th>بدهی باقی‌مانده / قابل انتقال</th><th>وضعیت پرداخت</th></tr></thead><tbody>'+rows.map(r=>`<tr class="${$('paymentStatusFilter').value==='all'&&r.status==='بدهکار'?'debtor-row':''}"><td>${esc(r.session)}</td><td>${dateFa(r.date)}</td><td>${esc(r.name)}</td><td>${money(r.baseFee)}</td><td>${money(r.transferredDebt)}</td><td>${money(r.fee)}</td><td>${money(r.cash)}</td><td>${money(r.incoming)}</td><td>${money(r.outgoing)}</td><td>${money(r.left)}</td><td>${r.status==='بدهکار'&&$('paymentStatusFilter').value==='all'?'<strong>بدهکار</strong>':esc(r.status)}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">برای فیلتر و بازه انتخاب‌شده اطلاعاتی وجود ندارد.</div>';
+  renderPersonOptions();
+}
+function allPeople(){const m=new Map();db.sessions.forEach(s=>(s.players||[]).forEach(p=>{const k=normName(p.name);if(!m.has(k))m.set(k,p.name)}));return [...m.entries()].sort((a,b)=>a[1].localeCompare(b[1],'fa'))}
+function inactivePeople(){if(!Array.isArray(db.inactivePeople))db.inactivePeople=[];return db.inactivePeople}
+function activePeople(){const off=new Set(inactivePeople());return allPeople().filter(([k])=>!off.has(k))}
+function renderPersonOptions(){const sel=$('personSelect'),old=sel.value,people=allPeople();sel.innerHTML='<option value="">انتخاب بازیکن</option>'+people.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');if(people.some(x=>x[0]===old))sel.value=old}
+function renderPlayerManagement(){
+ const sel=$('managePersonSelect');if(!sel)return;
+ const old=sel.value,people=allPeople(),off=new Set(inactivePeople());
+ sel.innerHTML='<option value="">انتخاب بازیکن</option>'+people.map(([k,n])=>`<option value="${esc(k)}">${esc(n)} — ${off.has(k)?'غیرفعال':'فعال'}</option>`).join('');
+ if(people.some(x=>x[0]===old))sel.value=old;
+ $('personStatusList').innerHTML=people.length?'<div class="tablewrap"><table><thead><tr><th>نام بازیکن</th><th>وضعیت فهرست</th><th>عملیات</th></tr></thead><tbody>'+people.map(([k,n])=>`<tr><td>${esc(n)}</td><td>${off.has(k)?'غیرفعال':'فعال'}</td><td><button class="small ${off.has(k)?'':'secondary'}" onclick="togglePerson('${esc(k)}')">${off.has(k)?'فعال‌سازی':'غیرفعال‌کردن'}</button></td></tr>`).join('')+'</tbody></table></div>':'هنوز بازیکنی ثبت نشده است.';
+ updatePersonToggleButton();
+}
+function updatePersonToggleButton(){
+ const key=$('managePersonSelect')?.value||'',btn=$('togglePersonStatus');if(!btn)return;
+ const off=new Set(inactivePeople());btn.disabled=!key;btn.textContent=key&&off.has(key)?'فعال‌سازی بازیکن':'غیرفعال‌کردن بازیکن';
+}
+window.togglePerson=key=>{
+ const people=allPeople(),entry=people.find(x=>x[0]===key);if(!entry)return;
+ const off=inactivePeople(),i=off.indexOf(key);
+ if(i>=0)off.splice(i,1);else off.push(key);
+ save();
+};
+function personRows(key){const fm=financeMap(),arr=[];orderedSessions().forEach(s=>s.players.forEach(p=>{if(normName(p.name)!==key)return;const f=fm.get(p.id);arr.push({s,p,f})}));return arr}
+function renderPersonReport(){
+ const key=$('personSelect').value;if(!key){$('personReport').innerHTML='<div class="empty">برای مشاهده گزارش، یک بازیکن انتخاب کنید.</div>';return}
+ const rows=personRows(key),name=rows[0]?.p.name||'',totalCash=rows.reduce((a,x)=>a+cashPaid(x.p),0),totalBaseFee=rows.reduce((a,x)=>a+x.f.baseFee,0),finalDebt=rows.at(-1)?.f.left||0,finalCredit=rows.at(-1)?.f.outgoing||0;
+ $('personReport').innerHTML=`<h2>گزارش مالی ${esc(name)}</h2><div class="stats"><div class="stat"><span>جمع سهم‌های اصلی</span><b>${money(totalBaseFee)}</b></div><div class="stat"><span>جمع پرداخت نقدی</span><b>${money(totalCash)}</b></div><div class="stat"><span>بدهی نهایی منتقل‌شونده</span><b>${money(finalDebt)}</b></div></div><div class="hint" style="margin:10px 0">اعتبار قابل انتقال به حضور بعدی: <b>${money(finalCredit)}</b></div><div class="tablewrap"><table><thead><tr><th>تاریخ سانس</th><th>سانس</th><th>سهم اصلی</th><th>بدهی انتقالی ورودی</th><th>کل قابل پرداخت</th><th>پرداخت‌های نقدی و توضیحات</th><th>اعتبار مصرف‌شده</th><th>بدهی باقی‌مانده / قابل انتقال</th></tr></thead><tbody>${rows.map(({s,p,f})=>`<tr><td>${dateFa(s.date)}</td><td>${esc(s.title)}</td><td>${money(f.baseFee)}</td><td>${money(f.incomingDebt)}</td><td>${money(f.fee)}</td><td>${(p.payments||[]).map(x=>`${dateFa(x.date)}: ${money(x.amount)} — ${esc(x.note||'بدون توضیح')}`).join('<br>')||'—'}</td><td>${money(f.applied)}</td><td>${money(f.left)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function clearPrintMode(){document.body.classList.remove('print-person','print-general','print-hall')}
+function printPersonReport(){if(!$('personSelect').value){alert('ابتدا بازیکن را انتخاب کنید');return}renderPersonReport();clearPrintMode();document.body.classList.add('print-person');window.addEventListener('afterprint',clearPrintMode,{once:true});window.print()}
+function printGeneralReport(){clearPrintMode();document.body.classList.add('print-general');window.addEventListener('afterprint',clearPrintMode,{once:true});window.print()}
+function printHallSettlementReport(){renderHallSettlement();clearPrintMode();document.body.classList.add('print-hall');window.addEventListener('afterprint',clearPrintMode,{once:true});window.print()}
+$('makeReport').onclick=makeReport;$('personReportBtn').onclick=renderPersonReport;
+function csvRows(rows){const content='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob([content],{type:'text/csv;charset=utf-8;'}),'گزارش-فوتسال.csv')}
+function csv(){const selectedRows=reportRows(),rows=[['سانس','تاریخ','بازیکن','سهم پایه','بدهی انتقالی ورودی','کل قابل پرداخت','پرداخت نقدی','اعتبار مصرف‌شده','اعتبار خروجی','بدهی منتقل‌شونده','مانده بدهی','وضعیت پرداخت','توضیحات پرداخت']];selectedRows.forEach(r=>{if(!r.payments.length)rows.push([r.session,dateFa(r.date),r.name,r.baseFee,r.transferredDebt,r.fee,0,r.incoming,r.outgoing,r.left,r.left,r.status,'']);r.payments.forEach(x=>rows.push([r.session,dateFa(r.date),r.name,r.baseFee,r.transferredDebt,r.fee,x.amount,r.incoming,r.outgoing,r.left,r.left,r.status,x.note||'']))});csvRows(rows)}
+$('exportCsv').onclick=csv;
+$('personCsvBtn').onclick=()=>{const key=$('personSelect').value;if(!key){alert('ابتدا بازیکن را انتخاب کنید');return}const rows=[['تاریخ سانس','سانس','بازیکن','سهم اصلی','بدهی انتقالی ورودی','کل قابل پرداخت','تاریخ پرداخت','مبلغ پرداخت','توضیحات','اعتبار مصرف‌شده','اعتبار خروجی','بدهی منتقل‌شونده','مانده بدهی']];personRows(key).forEach(({s,p,f})=>{if(!(p.payments||[]).length)rows.push([dateFa(s.date),s.title,p.name,f.baseFee,f.incomingDebt,f.fee,'',0,'',f.applied,f.outgoing,f.left,f.left]);(p.payments||[]).forEach(x=>rows.push([dateFa(s.date),s.title,p.name,f.baseFee,f.incomingDebt,f.fee,dateFa(x.date),x.amount,x.note||'',f.applied,f.outgoing,f.left,f.left]))});csvRows(rows)};
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('backupBtn').onclick=()=>download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'پشتیبان-فوتسال.json');
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.sessions))throw Error();if(confirm('اطلاعات فعلی با فایل پشتیبان جایگزین شود؟')){db=x;selected='';save();alert('بازیابی انجام شد')}}catch{alert('فایل پشتیبان معتبر نیست')}e.target.value=''};
+initJalaliPickers();
+$('reportSummary').innerHTML='';$('reportTable').innerHTML='<div class="empty">برای تهیه گزارش، فیلترها را انتخاب و «نمایش گزارش» را بزنید.</div>';$('personReport').innerHTML='<div class="empty">برای مشاهده گزارش اختصاصی، بازیکن را انتخاب کنید.</div>';
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ navigator.serviceWorker.register('./sw.js').then(reg=>{
+  const showUpdate=()=>{const n=document.getElementById('pwaUpdateNotice');if(n)n.style.display='flex'};
+  if(reg.waiting && navigator.serviceWorker.controller)showUpdate();
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate()})});
+  document.getElementById('pwaUpdateNow')?.addEventListener('click',()=>{if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'})});
+  let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}});
+  window.addEventListener('load',()=>reg.update());
+ }).catch(()=>{});
+}
+renderAll();
+
+function refreshAddPlayerSelector(){
+ const sel=$('personSelect1'),input=$('pName');if(!sel)return;
+ const old=sel.value,people=activePeople();
+ sel.innerHTML='<option value="">انتخاب بازیکن</option>'+people.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');
+ if(people.some(x=>x[0]===old))sel.value=old;
+}
+function renderHallSettlement(){
+ const sel=$('hallSessionSelect');if(!sel)return;
+ const old=sel.value;
+ sel.innerHTML='<option value="">انتخاب سانس</option>'+db.sessions.map(s=>`<option value="${esc(s.id)}">${esc(s.title)} - ${dateFa(s.date)}</option>`).join('');
+ if(db.sessions.some(s=>s.id===old))sel.value=old;
+ renderHallSettlementDetails();
+ const rows=db.sessions.map(s=>{
+  const received=(s.players||[]).reduce((a,p)=>a+cashPaid(p),0),fee=Number(s.hallFee)||0,paid=Number(s.hallPaid)||0,left=Math.max(0,fee-paid);
+  return `<tr><td>${esc(s.title)}</td><td>${dateFa(s.date)}</td><td>${money(received)}</td><td>${money(fee)}</td><td>${money(paid)}</td><td>${money(left)}</td><td>${left===0&&fee>0?'تسویه‌شده':fee===0?'هزینه ثبت نشده':'تسویه‌نشده'}</td></tr>`;
+ }).join('');
+ $('hallSettlementHistory').innerHTML=rows?'<div class="tablewrap"><table><thead><tr><th>سانس</th><th>تاریخ</th><th>دریافتی از بازیکنان</th><th>هزینه سالن</th><th>پرداخت به سالن</th><th>مانده</th><th>وضعیت</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'هنوز سانسی ثبت نشده است.';
+}
+function renderHallSettlementDetails(){
+ const id=$('hallSessionSelect')?.value||'',s=db.sessions.find(x=>x.id===id),box=$('hallSettlementDetails');
+ if(!box)return;
+ if(!s){box.innerHTML='ابتدا یک سانس انتخاب کنید.';$('hallFeeInput').value='';$('hallPayInput').value='';return}
+ const received=(s.players||[]).reduce((a,p)=>a+cashPaid(p),0),fee=Number(s.hallFee)||0,paid=Number(s.hallPaid)||0,left=Math.max(0,fee-paid);
+ box.innerHTML=`<div class="stats" style="margin-top:12px"><div class="stat"><span>دریافتی نقدی از بازیکنان</span><b>${money(received)}</b></div><div class="stat"><span>هزینه ثابت سالن</span><b>${money(fee)}</b></div><div class="stat"><span>پرداخت‌شده به سالن</span><b>${money(paid)}</b></div><div class="stat"><span>مانده قابل پرداخت</span><b>${money(left)}</b></div></div><p class="hint">وضعیت: <b>${fee>0&&left===0?'تسویه‌شده':fee===0?'هزینه سالن ثبت نشده':'تسویه‌نشده'}</b></p>`;
+ $('hallFeeInput').value=fee||'';$('hallPayInput').value='';
+}
+$('hallSessionSelect').onchange=renderHallSettlementDetails;
+$('saveHallFee').onclick=()=>{
+ const s=db.sessions.find(x=>x.id===$('hallSessionSelect').value);if(!s){alert('ابتدا سانس را انتخاب کنید');return}
+ const n=Number($('hallFeeInput').value);if(!Number.isFinite(n)||n<0){alert('هزینه سالن معتبر وارد کنید');return}
+ s.hallFee=n;s.hallPaid=Number(s.hallPaid)||0;
+ if(s.hallPaid>n&&!confirm('مبلغ پرداخت‌شده از هزینه جدید بیشتر است. با ثبت هزینه جدید ادامه می‌دهید؟'))return;
+ save();alert('هزینه ثابت سالن ثبت شد.');
+};
+$('recordHallPayment').onclick=()=>{
+ const s=db.sessions.find(x=>x.id===$('hallSessionSelect').value);if(!s){alert('ابتدا سانس را انتخاب کنید');return}
+ const n=Number($('hallPayInput').value);if(!Number.isFinite(n)||n<=0){alert('مبلغ پرداختی معتبر وارد کنید');return}
+ s.hallPaid=(Number(s.hallPaid)||0)+n;save();alert('پرداخت به سالن ثبت شد.');
+};
+
+function setupPersonSelector1() {
+ const sel=$('personSelect1'),input=$('pName');
+ refreshAddPlayerSelector();
+ sel.addEventListener('change',()=>{
+  const entry=activePeople().find(([k])=>k===sel.value);
+  input.value=entry?entry[1]:'';
+ });
+}setupPersonSelector1();
+$('managePersonSelect').onchange=updatePersonToggleButton;
+$('togglePersonStatus').onclick=()=>{const key=$('managePersonSelect').value;if(key)togglePerson(key)};
+</script>
+</body></html>
